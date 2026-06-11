@@ -1,0 +1,44 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/monoflexia_db}
+    username: ${SPRING_DATASOURCE_USERNAME:monoflexia_user}
+    password: ${SPRING_DATASOURCE_PASSWORD}    # no fallback — must be set explicitly
+  jpa:
+    show-sql: false
+  flyway:
+    # Never auto-baseline in production; all migrations must be explicit.
+    baseline-on-migrate: false
+  mail:
+    host: ${MAIL_HOST:mailpit}
+    port: ${MAIL_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+# JWT keys MUST be supplied as Base64-encoded env vars in Docker / production.
+# Example:
+#   JWT_PRIVATE_KEY_PEM=$(base64 -w0 /path/to/private.pem)
+#   JWT_PUBLIC_KEY_PEM=$(base64 -w0 /path/to/public.pem)
+jwt:
+  private-key-pem: ${JWT_PRIVATE_KEY_PEM}   # required — no classpath fallback in docker profile
+  public-key-pem: ${JWT_PUBLIC_KEY_PEM}     # required
+  expiration-hours: ${JWT_EXPIRATION_HOURS:24}
+  issuer: ${JWT_ISSUER:monoflexia}
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+
+# Disable Swagger UI in non-development profiles (A2).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    com.monoflexia: INFO
+    org.springframework.security: WARN

@@ -1,0 +1,64 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# MonoFlexia — root .gitignore
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Secrets & environment ─────────────────────────────────────────────────────
+# NOTE: backend/src/main/resources/keys/*.pem contains DEV-ONLY keys and is
+# intentionally tracked. NEVER add real production keys to the repository.
+.env
+.env.*
+!.env.example
+
+# ── AI assistant context (workspace-specific, never public) ──────────────────
+CLAUDE.md
+.claude/
+
+# ── Local-only documentation ─────────────────────────────────────────────────
+docs/local/
+
+# ── OS metadata ──────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# ── IDE — JetBrains ──────────────────────────────────────────────────────────
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# ── IDE — VS Code ────────────────────────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json
+
+# ── IDE — Eclipse / Spring Tools ─────────────────────────────────────────────
+.classpath
+.project
+.settings/
+.factorypath
+
+# ── Backend — Maven build outputs ────────────────────────────────────────────
+backend/target/
+backend/*.jar
+backend/*.war
+backend/*.ear
+backend/dependency-check-report*
+backend/dependency-check-suppressions-generated.xml
+
+# ── Frontend — Node / Next.js ────────────────────────────────────────────────
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+frontend/.env.*.local
+frontend/*.tsbuildinfo
+frontend/.pnpm-debug.log*
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/

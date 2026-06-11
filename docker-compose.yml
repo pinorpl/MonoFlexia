@@ -1,0 +1,89 @@
+# MonoFlexia — full-stack monorepo
+# Start everything with: docker compose up --build
+# Stop with:             docker compose down
+#
+# Services:
+#   postgres  — PostgreSQL 16 (internal only, not exposed to host)
+#   backend   — Spring Boot API  →  http://localhost:8080
+#   frontend  — Next.js UI       →  http://localhost:3000
+
+services:
+
+  # ── Database ────────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: monoflexia-postgres
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB}
+      POSTGRES_USER:     ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Port is NOT published to the host in production.
+    # Exposed only on loopback (127.0.0.1) for local pgAdmin / DBeaver access.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Mail capture (Mailpit) ──────────────────────────────────────────────────
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: monoflexia-mailpit
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP
+      - "127.0.0.1:8025:8025"   # Web UI  →  http://localhost:8025
+    restart: unless-stopped
+
+  # ── Backend (Spring Boot) ────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: monoflexia-backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE:   docker
+      SPRING_DATASOURCE_URL:    jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_PRIVATE_KEY_PEM:      ${JWT_PRIVATE_KEY_PEM}
+      JWT_PUBLIC_KEY_PEM:       ${JWT_PUBLIC_KEY_PEM}
+      JWT_EXPIRATION_HOURS:     ${JWT_EXPIRATION_HOURS:-24}
+      JWT_ISSUER:               ${JWT_ISSUER:-monoflexia}
+      MAIL_HOST:                mailpit
+      MAIL_PORT:                1025
+      APP_BASE_URL:             ${APP_BASE_URL:-http://localhost:8080}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
+
+  # ── Frontend (Next.js) ───────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: monoflexia-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      # Inside Docker, frontend calls backend via internal service name
+      NEXT_PUBLIC_API_URL: http://backend:8080/api/v1
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

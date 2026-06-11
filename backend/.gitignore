@@ -1,0 +1,31 @@
+# ── Build outputs ────────────────────────────────────────────────────────────
+target/
+*.jar
+*.war
+*.ear
+
+# ── OWASP Dependency-Check reports (generated, large) ────────────────────────
+dependency-check-report*
+dependency-check-suppressions-generated.xml
+
+# ── IDE ──────────────────────────────────────────────────────────────────────
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# ── Environment / secrets ────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# NOTE: keys/private-dev.pem and keys/public-dev.pem are intentionally tracked
+# because they are FOR LOCAL DEVELOPMENT ONLY (no real secret value).
+# NEVER commit production RSA keys. Production keys must be supplied via
+# JWT_PRIVATE_KEY_PEM / JWT_PUBLIC_KEY_PEM environment variables.
+
+# ── OS metadata ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
